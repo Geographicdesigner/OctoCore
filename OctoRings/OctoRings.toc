@@ -1,0 +1,9 @@
+## Interface: 11200
+## Title: OctoRings
+## Notes: Combat rings on the ground: your target's attack and aggro range, nearby mobs' aggro range, where enemies look, your facing arrow and an outline on lootable corpses. Part of OctoCore: needs mods/OctoCore.dll and Data/patch-R.mpq.
+## Author: Geo
+## Version: 0.2.0
+## SavedVariables: OctoGearRingsDB
+Rings.lua
+UI.lua
+Options.lua

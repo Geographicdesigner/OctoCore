@@ -1,0 +1,14 @@
+## Interface: 11200
+## Title: OctoHarvest
+## Notes: Live herb, ore, Survival tree, fishing pool, skinnable corpse and chest markers: their own icons on the minimap and a pointer over each one in the world, only while it is really there. Part of OctoCore: needs mods/OctoCore.dll.
+## Author: Geo
+## Version: 0.4.0
+## SavedVariables: OctoHarvestDB
+Data.lua
+Core.lua
+UI.lua
+Minimap.lua
+World.lua
+Arrow.lua
+Options.lua
+Button.lua
