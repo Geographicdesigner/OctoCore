@@ -7,10 +7,11 @@
 -- body's edge has to be: that range minus your own body radius.
 -- Aggro range: the classic rule is 20 yd at the same level, 1 yd less per level you are above the mob, 1 more per
 -- level below, kept within 5 to 45. "??" mobs count as 3 levels above you. Mobs of level 60 and up, and "??" mobs,
--- get the full rule plus 3 yd, to stay on the safe side. Lower mobs get half the rule plus the mob's body radius.
+-- get the full rule plus 3 yd, to stay on the safe side. Mobs from level 10 to 59 get 0.9 of the rule, which is
+-- where they were seen to aggro. Mobs below level 10 get half the rule plus the mob's body radius.
 OctoRings = {}
 local G = OctoRings
-G.VERSION = "0.2.1"
+G.VERSION = "0.2.2"
 
 local FRAC = 491 / 511.5   -- attack art: its main circle as a share of half the picture
 local AFRAC = 440 / 512    -- aggro art
@@ -73,6 +74,7 @@ local function aggroRadius(u)
   if tl < 0 then tl = pl + 3 end
   local rule = math.max(5, math.min(45, 20 + tl - pl))
   if high then return rule + 3 end
+  if tl >= 10 then return 0.9 * rule end
   return 0.5 * rule + (field(u, "boundingRadius") or 0)
 end
 G.AggroRadius, G.AttackRange, G.Field = aggroRadius, attackRange, field
