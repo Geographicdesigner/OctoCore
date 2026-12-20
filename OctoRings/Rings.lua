@@ -5,11 +5,12 @@
 --
 -- Attack range, centre to centre: max(5, your combat reach + its combat reach + 4/3). The ring is drawn where your
 -- body's edge has to be: that range minus your own body radius.
--- Aggro range: half the classic rule (20 yd at the same level, 1 yd less per level you are above the mob, 1 more per
--- level below, kept within 5 to 45) plus the mob's body radius. "??" mobs count as 3 levels above you.
+-- Aggro range: the classic rule is 20 yd at the same level, 1 yd less per level you are above the mob, 1 more per
+-- level below, kept within 5 to 45. "??" mobs count as 3 levels above you. Mobs of level 60 and up, and "??" mobs,
+-- get the full rule plus 3 yd, to stay on the safe side. Lower mobs get half the rule plus the mob's body radius.
 OctoRings = {}
 local G = OctoRings
-G.VERSION = "0.2.0"
+G.VERSION = "0.2.1"
 
 local FRAC = 491 / 511.5   -- attack art: its main circle as a share of half the picture
 local AFRAC = 440 / 512    -- aggro art
@@ -68,9 +69,13 @@ end
 local function aggroRadius(u)
   local pl, tl = UnitLevel("player"), UnitLevel(u)
   if not pl or not tl then return nil end
+  local high = tl < 0 or tl >= 60
   if tl < 0 then tl = pl + 3 end
-  return 0.5 * math.max(5, math.min(45, 20 + tl - pl)) + (field(u, "boundingRadius") or 0)
+  local rule = math.max(5, math.min(45, 20 + tl - pl))
+  if high then return rule + 3 end
+  return 0.5 * rule + (field(u, "boundingRadius") or 0)
 end
+G.AggroRadius, G.AttackRange, G.Field = aggroRadius, attackRange, field
 
 local function aggroRange()
   if not layerOn("aggro") then return 0 end
