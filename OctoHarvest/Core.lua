@@ -8,7 +8,7 @@
 -- OctoUnit's 6th to 8th (unit flags, dynamic flags, health). With an older mod they simply don't show.
 OctoHarvest = {}
 local G = OctoHarvest
-G.VERSION = "0.4.0"
+G.VERSION = "0.4.1"
 G.KINDS = { "herb", "mine", "wood", "fish", "skin", "chest", "lock" }
 G.KIND_NAME = { herb = "Herbs", mine = "Mining", wood = "Survival trees", fish = "Fishing pools",
   skin = "Skinnable corpses", chest = "Chests", lock = "Locked chests" }

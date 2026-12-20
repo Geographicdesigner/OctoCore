@@ -1,8 +1,10 @@
 -- OctoHarvest: a pointer over each node you can gather, in the world: the node's icon in a gold frame with a point
 -- under it, aimed at the node. Nearer = bigger (44 px up close, 14 px far). Right next to it, it fades so it never
 -- covers what you are picking. Drawn on the screen layer: shows over things in front.
--- OctoCam() gives the camera (position, 3x3 matrix, field of view, aspect, near); the forward row is found once from
--- where the camera looks (at you), and the game's own projection turns a world point into screen pixels.
+-- OctoCam() gives the camera (position, 3x3 matrix, field of view, aspect, near); the forward row is found from where
+-- the camera looks (at you), and the game's own projection turns a world point into screen pixels. It is kept, so
+-- pointers stay steady; it is looked for again only if another row points at you clearly better, twice in a row (it could be
+-- found wrong on arrival by zeppelin, and the pointers then followed the camera's tilt).
 local G = OctoHarvest
 local ART = "Interface\\AddOns\\OctoHarvest\\art\\pin"
 local TIP = 88 / 128                     -- the pointer's tip in the picture (from the top)
@@ -16,6 +18,7 @@ local pool, shown = {}, 0
 
 -- ---- camera ----
 local lay
+local tick, miss = 0, 0
 local m = {}
 local function vec(col, i)
   if col then return m[i], m[i + 3], m[i + 6] end
@@ -27,6 +30,27 @@ local function camera()
   local fov, asp
   C.x, C.y, C.z, m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], fov, asp, C.near = OctoCam()
   if not C.x then return false end
+  tick = tick + 1
+  if lay and math.mod(tick, 15) == 0 then   -- every 15 frames: is another row clearly better than the kept one?
+    local px, py, pz = OctoUnitPos("player")
+    if px then
+      local dx, dy, dz = px - C.x, py - C.y, pz + 1.5 - C.z
+      local d = math.sqrt(dx * dx + dy * dy + dz * dz)
+      if d >= 2 then
+        local x, y, z = vec(lay.col, lay.i)
+        local kept, best = lay.sign * (x * dx + y * dy + z * dz) / d, -2
+        for k = 0, 1 do
+          for i = 1, 3 do
+            x, y, z = vec(k == 1, i)
+            local dot = math.abs(x * dx + y * dy + z * dz) / d
+            if dot > best then best = dot end
+          end
+        end
+        if best - kept > 0.15 then miss = miss + 1 else miss = 0 end
+        if miss >= 2 then lay, miss = nil, 0 end   -- found again just below
+      end
+    end
+  end
   if not lay then
     local px, py, pz = OctoUnitPos("player")
     if not px then return false end
