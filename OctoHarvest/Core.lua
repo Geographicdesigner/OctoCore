@@ -2,19 +2,29 @@
 -- The OctoCore mod (mods/OctoCore.dll) gives OctoNodes() / OctoNode(i): every herb, vein, Survival tree and
 -- chest the server has sent to this client (about the server's view range). A gathered node disappears from the list
 -- when the game removes it, so a marker means "it is there now". Entries are matched to names in Data.lua.
--- Shown: only kinds switched on, and each kind only on characters that have its skill. Chests: everyone.
+-- Shown: only kinds switched on, and each kind only on characters that have its skill. Chests and world finds: everyone.
 -- A node above your skill stays on the minimap, dimmed, with the skill it needs in red; it gets no world pointer.
 -- Fishing pools, locked chests and skinnable corpses use OctoNode's 9th and 10th values (object type, lock id) and
 -- OctoUnit's 6th to 8th (unit flags, dynamic flags, health). With an older mod they simply don't show.
 OctoHarvest = {}
 local G = OctoHarvest
-G.VERSION = "0.4.1"
+G.VERSION = "0.5.0"
 G.KINDS = { "herb", "mine", "wood", "fish", "skin", "chest", "lock" }
-G.KIND_NAME = { herb = "Herbs", mine = "Mining", wood = "Survival trees", fish = "Fishing pools",
+-- World finds: things anyone can pick up, no skill needed. Their own card in the window, with the zone they are found in.
+G.FINDS = { "blood", "crystal", "soil", "plant", "clam", "bottle", "seed" }
+G.FIND_ZONE = { blood = "Plaguelands", crystal = "Un'Goro Crater", soil = "Un'Goro Crater", plant = "Felwood",
+  clam = "Coasts", bottle = "Stranglethorn", seed = "Several zones" }
+G.KIND_NAME = { blood = "Blood of Heroes", crystal = "Power crystals", soil = "Un'Goro dirt piles",
+  plant = "Cleansed plants", clam = "Giant clams", bottle = "Half-buried bottles", seed = "Garden seeds",
+  herb = "Herbs", mine = "Mining", wood = "Survival trees", fish = "Fishing pools",
   skin = "Skinnable corpses", chest = "Chests", lock = "Locked chests" }
 G.SKILL_NAME = { herb = "Herbalism", mine = "Mining", wood = "Survival", fish = "Fishing", skin = "Skinning",
   lock = "Lockpicking" }
-G.KIND_ICON = { herb = "Interface\\Icons\\INV_Misc_Flower_02", mine = "Interface\\Icons\\INV_Ore_Copper_01",
+G.KIND_ICON = { blood = "Interface\\Icons\\INV_Potion_33", crystal = "Interface\\Icons\\INV_Misc_Gem_Sapphire_03",
+  soil = "Interface\\Icons\\INV_Misc_Dust_08", plant = "Interface\\Icons\\INV_Misc_Food_55",
+  clam = "Interface\\Icons\\INV_Misc_Shell_01", bottle = "Interface\\Icons\\INV_Drink_06",
+  seed = "Interface\\Icons\\INV_Misc_Bag_03",
+  herb = "Interface\\Icons\\INV_Misc_Flower_02", mine = "Interface\\Icons\\INV_Ore_Copper_01",
   wood = "Interface\\Icons\\simple_wood_1", fish = "Interface\\Icons\\Trade_Fishing",
   skin = "Interface\\Icons\\INV_Misc_Pelt_Wolf_01", chest = "Interface\\Icons\\INV_Box_01",
   lock = "Interface\\Icons\\INV_Box_01" }
@@ -22,6 +32,7 @@ G.LOCK_BADGE = "Interface\\ChatFrame\\UI-ChatFrame-LockIcon"   -- the game's own
 G.HEIGHT = { herb = 0.7, mine = 1.1, wood = 2.2, chest = 0.9, lock = 0.9, fish = 0.4, skin = 0.6 }   -- pointer tip, yards up
 local DEFAULTS = { herb = true, mine = true, wood = true, fish = true, skin = true, chest = true, lock = true,
   minimap = true, world = true, arrow = true, button = true }
+for _, kind in ipairs(G.FINDS) do DEFAULTS[kind] = true end
 local FISH_NODE = { "Fishing pool", "fish", 0, G.KIND_ICON.fish, 0 }      -- a fishing hole Data.lua has no name for
 local LOCK_NODE = { "Locked chest", "lock", 0, G.KIND_ICON.lock, 0 }      -- a locked object Data.lua has no name for
 local SKIN_NODE = { "Corpse", "skin", 0, G.KIND_ICON.skin, 0 }
@@ -33,6 +44,15 @@ G.skill = {}       -- kind -> rank on this character (nil = not learned)
 function G.Say(msg) DEFAULT_CHAT_FRAME:AddMessage("|cffe8b040[OctoHarvest]|r " .. msg) end
 function G.Mod() return OctoNodes ~= nil and OctoNode ~= nil and OctoUnitPos ~= nil end
 function G.On(key) return OctoHarvestDB and OctoHarvestDB[key] end
+
+-- Is the minimap set to turn with you? The plain 1.12 game has no such setting, and there GetCVar stops with an error for
+-- a name it doesn't know (ClassicAPI returns nothing instead). So the name is tried once, safely, and never asked again if
+-- the game doesn't know it.
+local turnKnown
+function G.MapTurns()
+  if turnKnown == nil then turnKnown = pcall(GetCVar, "rotateMinimap") and true or false end
+  return turnKnown and GetCVar("rotateMinimap") == "1"
+end
 
 -- Professions. A collapsed header hides its lines from GetSkillLineInfo, so when anything is collapsed the ranks
 -- saved for this character last time stay in use instead of reading as "not learned".
@@ -58,13 +78,13 @@ end
 -- Is this kind shown at all on this character?
 function G.Wanted(kind)
   if not G.On(kind) then return false end
-  if kind == "chest" then return true end
+  if not G.SKILL_NAME[kind] then return true end   -- chests and world finds
   return G.skill[kind] ~= nil
 end
 
--- Can you gather it now? need = the skill it takes (chests: none, their number is a level; pools: none).
+-- Can you gather it now? need = the skill it takes (chests: none, their number is a level; pools and world finds: none).
 function G.CanGather(kind, need)
-  if kind == "chest" or kind == "fish" then return true end
+  if kind == "fish" or not G.SKILL_NAME[kind] then return true end
   return (G.skill[kind] or 0) >= (need or 0)
 end
 
@@ -130,7 +150,7 @@ end
 -- still your own loot and the game calls it a Beast or Dragonkin. Someone else's unlooted kill never shows. It goes
 -- when the game removes the corpse. Name, level and type come from SuperWoW (a GUID works as a unit there).
 local SKIN_TYPES = { Beast = true, Dragonkin = true }
-local SKINNABLE, LOOTABLE = 0x04000000, 0x1
+local SKINNABLE, LOOTABLE = 67108864, 1      -- 0x04000000 and 0x1: plain Lua 5.0 can't read numbers written in hex
 local function corpses()
   if not (OctoUnits and OctoUnit and G.Wanted("skin")) then return end
   for i = 1, OctoUnits() or 0 do

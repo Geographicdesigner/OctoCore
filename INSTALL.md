@@ -79,7 +79,7 @@ If something's missing:
   fully after fixing it (a `/reload` isn't enough).
 - **No rings at all**: check `Data/patch-R.mpq` is there, then restart the game fully.
 - **OctoHarvest shows nothing on the minimap**: it shows each kind only on a character with its skill (Herbalism,
-  Mining, Survival, Fishing, Skinning, Lockpicking). Chests show for everyone.
+  Mining, Survival, Fishing, Skinning, Lockpicking). Chests and world finds show for everyone.
 
 ## Other client mods the add-ons use
 

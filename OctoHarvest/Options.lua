@@ -1,10 +1,12 @@
--- OctoHarvest: settings window (/oh or the minimap button). Two cards: Gathering (one row per kind: its icon, name, your skill, a switch)
--- and Display (minimap icons, world pointers, player arrow, minimap button). Every switch works at once, no reload.
+-- OctoHarvest: settings window (/oh or the minimap button). Three cards: Gathering (one row per kind: its icon, name, your skill, a switch),
+-- World finds beside it (the same rows, with the zone instead of a skill) and Display under both (minimap icons, world pointers, player arrow, minimap button). Every switch works at once, no reload.
 --   /oh          open or close the window
 local G = OctoHarvest
 local UI = G.UI
 local C = UI.C
-local W, PAD, ROW = 380, 16, 34
+local PAD, ROW, GAP = 16, 34, 12
+local CW = 348                 -- one card
+local W = 2 * PAD + 2 * CW + GAP
 local win
 
 local DISPLAY = {
@@ -15,6 +17,7 @@ local DISPLAY = {
 }
 
 local function rowNote(key)
+  if G.FIND_ZONE[key] then return G.FIND_ZONE[key], C.muted end
   local sname = G.SKILL_NAME[key]
   if not sname then return "Everyone", C.muted end
   local r = G.skill[key]
@@ -28,10 +31,10 @@ local function apply(key)
   G.Scan()
 end
 
-local function card(parent, title, y, rows)
+local function card(parent, title, x, y, w, rows)
   local c = CreateFrame("Frame", nil, parent)
-  c:SetWidth(W - 2 * PAD); c:SetHeight(36 + rows * ROW + 6)
-  c:SetPoint("TOPLEFT", parent, "TOPLEFT", PAD, y)
+  c:SetWidth(w); c:SetHeight(36 + rows * ROW + 6)
+  c:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
   UI.Box(c, { r = 10, fill = C.panel, line = C.line })
   local t = UI.Text(c, "sc", 15, C.fg)
   t:SetPoint("TOPLEFT", c, "TOPLEFT", 14, -10)
@@ -39,10 +42,10 @@ local function card(parent, title, y, rows)
   return c
 end
 
-local function row(parent, i, key, label, icon)
+local function row(parent, i, key, label, icon, col)   -- col: 0 left, 1 right (cards over the whole width)
   local r = CreateFrame("Frame", nil, parent)
-  r:SetWidth(W - 2 * PAD - 16); r:SetHeight(ROW)
-  r:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -36 - (i - 1) * ROW)
+  r:SetWidth(CW - 16); r:SetHeight(ROW)
+  r:SetPoint("TOPLEFT", parent, "TOPLEFT", 8 + (col or 0) * (CW + GAP), -36 - (i - 1) * ROW)
   if i > 1 then
     local l = r:CreateTexture(nil, "BORDER"); l:SetTexture("Interface\\Buttons\\WHITE8X8")
     l:SetVertexColor(UI.hex(C.rowline)); l:SetHeight(1)
@@ -108,10 +111,10 @@ function G.RefreshWindow()
 end
 
 local function build()
-  local nk = table.getn(G.KINDS)
-  local hG, hD = 36 + nk * ROW + 6, 36 + table.getn(DISPLAY) * ROW + 6
+  local nk = math.max(table.getn(G.KINDS), table.getn(G.FINDS))
+  local hG, hD = 36 + nk * ROW + 6, 36 + math.ceil(table.getn(DISPLAY) / 2) * ROW + 6
   win = CreateFrame("Frame", "OctoHarvestWindow", UIParent)
-  win.baseH = 48 + hG + 12 + hD + 52
+  win.baseH = 48 + hG + GAP + hD + 52
   win:SetWidth(W); win:SetHeight(win.baseH)
   win:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
   win:SetFrameStrata("DIALOG")
@@ -139,18 +142,26 @@ local function build()
   close:SetScript("OnClick", function() win:Hide() end)
 
   win.rows = {}
-  local cg = card(win, "Gathering", -48, nk)
+  local cg = card(win, "Gathering", PAD, -48, CW, nk)
   for i, kind in ipairs(G.KINDS) do
     local r = row(cg, i, kind, G.KIND_NAME[kind], G.KIND_ICON[kind])
     r.isKind = true
     tinsert(win.rows, r)
   end
-  local cd = card(win, "Display", -48 - hG - 12, table.getn(DISPLAY))
-  for i, d in ipairs(DISPLAY) do tinsert(win.rows, row(cd, i, d.key, d.label)) end
+  local cf = card(win, "World finds", PAD + CW + GAP, -48, CW, nk)
+  for i, kind in ipairs(G.FINDS) do
+    local r = row(cf, i, kind, G.KIND_NAME[kind], G.KIND_ICON[kind])
+    r.isKind = true
+    tinsert(win.rows, r)
+  end
+  local cd = card(win, "Display", PAD, -48 - hG - GAP, W - 2 * PAD, math.ceil(table.getn(DISPLAY) / 2))
+  for i, d in ipairs(DISPLAY) do
+    tinsert(win.rows, row(cd, math.ceil(i / 2), d.key, d.label, nil, math.mod(i + 1, 2)))
+  end
 
   win.hint = UI.Text(win, "sans", 13, C.muted)
   win.hint:SetPoint("BOTTOMLEFT", win, "BOTTOMLEFT", PAD + 2, 30)
-  win.hint:SetText("Each kind shows only with its skill. Chests: everyone.")
+  win.hint:SetText("Gathering shows only with its skill. Chests and world finds: everyone.")
   win.status = UI.Text(win, "sans", 13, C.muted)
   win.status:SetPoint("BOTTOMLEFT", win, "BOTTOMLEFT", PAD + 2, 10)
   win.status:SetHeight(17); win.status:SetJustifyV("BOTTOM")

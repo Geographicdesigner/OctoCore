@@ -53,6 +53,6 @@ end)
 frame:SetScript("OnUpdate", function()
   frame:SetFrameLevel(Minimap:GetFrameLevel() + 9)     -- above the node icons (+5)
   local a = 0
-  if GetCVar("rotateMinimap") ~= "1" then a = GetPlayerFacing() or 0 end
+  if not G.MapTurns() then a = GetPlayerFacing() or 0 end
   if a ~= lastA then lastA = a; turn(a) end
 end)

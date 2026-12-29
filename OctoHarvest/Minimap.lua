@@ -34,6 +34,8 @@ local function tipShow()
   GameTooltip:AddLine(e.name, 1, 0.82, 0.25)
   if kind == "chest" then
     GameTooltip:AddDoubleLine("Chest level", e.need, 0.6, 0.6, 0.6, 1, 1, 1)
+  elseif G.FIND_ZONE[kind] then
+    GameTooltip:AddLine("World find", 0.6, 0.6, 0.6)
   elseif kind == "fish" then
     GameTooltip:AddLine("Fishing pool", 0.6, 0.6, 0.6)
   elseif kind == "skin" and (e.need or 0) <= 0 then
@@ -87,7 +89,7 @@ local function place()
     local sq = square()
     local level = Minimap:GetFrameLevel() + 5
     local rc, rs = 1, 0                    -- rotating minimap: the map turns with you, so the offsets turn too
-    if GetCVar("rotateMinimap") == "1" and GetPlayerFacing then
+    if G.MapTurns() and GetPlayerFacing then
       local a = GetPlayerFacing() or 0
       rc, rs = math.cos(-a), math.sin(-a)
     end
@@ -139,7 +141,7 @@ f:SetScript("OnUpdate", function()
   if not OctoHarvestDB or not G.Mod() then return end
   local px, py = OctoUnitPos("player")
   local z, w = Minimap:GetZoom(), Minimap:GetWidth()
-  local turning = GetCVar("rotateMinimap") == "1"
+  local turning = G.MapTurns()
   if dirty or turning or px ~= lastX or py ~= lastY or z ~= lastZoom or w ~= lastW then
     dirty = false; lastX, lastY, lastZoom, lastW = px, py, z, w
     place()

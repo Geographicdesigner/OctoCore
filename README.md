@@ -8,7 +8,8 @@ Live gathering markers on the minimap, and a pointer over each node in the world
 right now, nothing remembered.
 
 - Herbs, Mining, Survival trees, Fishing pools, Skinnable corpses, Chests, Locked chests (with a padlock)
-- Each kind shows only on a character with its skill. Chests show for everyone.
+- World finds: Blood of Heroes, power crystals, Un'Goro dirt piles, cleansed plants, giant clams, half-buried bottles, garden seeds
+- Each kind shows only on a character with its skill. Chests and world finds show for everyone.
 - Nodes above your skill are dimmed, with the skill they need in red.
 - Sharper minimap arrows, and a smaller loot sparkle.
 - `/oh` or the minimap button opens its window. Every switch works at once, no reload.

@@ -215,8 +215,24 @@ OG_NODES = {
   { "Sturk's Chest", "lock", 0, "Interface\\Icons\\INV_Box_01", 0 },
   { "Areyntall Strongbox", "lock", 0, "Interface\\Icons\\INV_Box_01", 0 },
   { "Baron Rivendare's Chest", "lock", 0, "Interface\\Icons\\INV_Box_01", 0 },
+  -- world finds, and the gem vein (tools/add_finds.py)
+  { "Gemstone Deposit", "mine", 310, "Interface\\Icons\\INV_Misc_Gem_Variety_01", 0 },
+  { "Blood of Heroes", "blood", 0, "Interface\\Icons\\INV_Potion_33", 12938 },
+  { "Blue Power Crystal", "crystal", 0, "Interface\\Icons\\INV_Misc_Gem_Sapphire_03", 11184 },
+  { "Green Power Crystal", "crystal", 0, "Interface\\Icons\\INV_Misc_Gem_Emerald_02", 11185 },
+  { "Red Power Crystal", "crystal", 0, "Interface\\Icons\\INV_Misc_Gem_Ruby_03", 11186 },
+  { "Yellow Power Crystal", "crystal", 0, "Interface\\Icons\\INV_Misc_Gem_Topaz_02", 11188 },
+  { "Un'Goro Dirt Pile", "soil", 0, "Interface\\Icons\\INV_Misc_Dust_08", 11018 },
+  { "Cleansed Night Dragon", "plant", 0, "Interface\\Icons\\INV_Misc_Food_45", 11952 },
+  { "Cleansed Whipper Root", "plant", 0, "Interface\\Icons\\INV_Misc_Food_55", 11951 },
+  { "Cleansed Windblossom", "plant", 0, "Interface\\Icons\\INV_Misc_Food_58", 11950 },
+  { "Giant Clam", "clam", 0, "Interface\\Icons\\INV_Misc_Shell_01", 0 },
+  { "Half-Buried Bottle", "bottle", 0, "Interface\\Icons\\INV_Drink_06", 0 },
+  { "Ripe Garden Pumpkin", "seed", 0, "Interface\\Icons\\INV_Misc_Bag_03", 51706 },
+  { "Mountain Berry Bush", "seed", 0, "Interface\\Icons\\INV_Misc_Bag_04", 51707 },
+  { "Ripe Garden Watermelon", "seed", 0, "Interface\\Icons\\INV_Misc_Bag_06", 51708 },
 }
--- game object entry -> OG_NODES index (327 entries)
+-- game object entry -> OG_NODES index (366 entries)
 OG_ENTRY = {
   [32]=72, [33]=73, [35]=74, [38]=75, [288]=76, [324]=45, [1166]=77, [1560]=78, [1562]=79, [1610]=49,
   [1617]=2, [1618]=1, [1619]=3, [1620]=4, [1621]=5, [1622]=7, [1623]=8, [1624]=10, [1628]=9, [1667]=49,
@@ -251,6 +267,11 @@ OG_ENTRY = {
   [2020275]=56, [2020276]=56, [2020277]=56, [2020278]=56, [2020279]=56, [2020280]=56, [2020281]=56, [2020288]=58, [2020289]=58, [2020290]=58,
   [2020291]=58, [2020292]=58, [2020293]=58, [2020294]=58, [2020295]=58, [2020296]=58, [2020297]=58, [2020298]=59, [2020299]=61, [2020300]=60,
   [2020301]=56, [2020309]=58, [2020314]=210, [2020340]=211, [3000236]=212, [3000520]=213, [5000050]=214,
+  -- world finds
+  [2020095]=215, [176213]=216, [176214]=216, [164658]=217, [164778]=217, [164659]=218, [164779]=218, [164660]=219, [164780]=219, [164661]=220,
+  [164781]=220, [157936]=221, [164881]=222, [173325]=222, [174609]=222, [174685]=222, [164883]=223, [174622]=223, [174623]=223, [174624]=223,
+  [174625]=223, [174687]=223, [164884]=224, [173326]=224, [174616]=224, [174617]=224, [174618]=224, [174619]=224, [174620]=224, [174621]=224,
+  [174710]=224, [174711]=224, [2744]=225, [19017]=225, [19018]=225, [2560]=226, [1000370]=227, [1000371]=228, [1000372]=229,
 }
 -- lock id -> Lockpicking skill it needs (Lock.dbc, Pick Lock locks only; 41 locks)
 OG_LOCKPICK = {
